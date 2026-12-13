@@ -4,6 +4,17 @@ AI-powered job search assistant for visa-friendly jobs in Australia. It searches
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![LangChain](https://img.shields.io/badge/LangChain-Integration-green) ![LangGraph](https://img.shields.io/badge/LangGraph-Agents-brightgreen)
 
+## Live demo
+
+**Live app (deployed on AWS):** https://main.d1ffqg8xlvl7zp.amplifyapp.com/
+
+Walkthrough recorded on the live app (December 2026): a visa aware search, ranked results with match scores and eligibility reasons, and a tailored cover letter and resume.
+
+
+
+https://github.com/user-attachments/assets/1bb5adbc-32a7-4bf9-9840-7a1d9fd4648b
+
+
 ## Features
 
 - **Visa-aware search**: flags citizen-only, clearance and PR-only roles for visas 500, 485, 482 and PR
