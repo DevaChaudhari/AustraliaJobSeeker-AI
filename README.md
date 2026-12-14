@@ -24,6 +24,8 @@ https://github.com/user-attachments/assets/1bb5adbc-32a7-4bf9-9840-7a1d9fd4648b
 
 ## Architecture
 
+![AustraliaJobSeeker AI architecture](docs/architecture.png)
+
 ```
 POST /search-jobs
       │
