@@ -119,6 +119,8 @@ docker compose up --build
 
 **Kubernetes**: see [deploy/kubernetes/README.md](deploy/kubernetes/README.md).
 
+**AWS** (the live app): the API runs on Lambda as a container image behind a Function URL, and the React frontend is served by Amplify Hosting. See [deploy/aws/README.md](deploy/aws/README.md).
+
 ## Tech stack
 
 LangChain and LangGraph, Groq (Llama 3.1), FastAPI, Playwright, A2A SDK, FastMCP, LangSmith.
