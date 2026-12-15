@@ -3,7 +3,7 @@ import json
 import os
 from dotenv import load_dotenv
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langchain_groq import ChatGroq
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage, ToolMessage, SystemMessage
 
 load_dotenv()
@@ -22,10 +22,10 @@ async def main():
     named_tools = {tool.name: tool for tool in tools}
     print("Available tools:", list(named_tools.keys()))
 
-    llm = ChatGroq(
-        model="llama-3.1-8b-instant",
+    llm = ChatGoogleGenerativeAI(
+        model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         temperature=0,
-        api_key=os.getenv("GROQ_API_KEY")
+        google_api_key=os.getenv("GOOGLE_API_KEY")
     )
     llm_with_tools = llm.bind_tools(tools)
 

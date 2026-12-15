@@ -15,13 +15,13 @@ Deploy the backend first, because the frontend needs its URL.
 
 - AWS CLI, configured with `aws configure` (check with `aws sts get-caller-identity`)
 - Docker running
-- A Groq API key
+- A free Gemini API key from Google AI Studio
 - Git Bash or WSL to run the script
 
 ## 2. Deploy the backend
 
 ```bash
-GROQ_API_KEY=your_key BUDGET_EMAIL=you@example.com ./deploy/aws/deploy.sh
+GOOGLE_API_KEY=your_key BUDGET_EMAIL=you@example.com ./deploy/aws/deploy.sh
 ```
 
 This creates the ECR repo, builds [`Dockerfile.lambda`](../../Dockerfile.lambda), pushes it, then
@@ -61,7 +61,7 @@ If the backend API URL changes, update `VITE_API_URL` in the workflow file.
 The backend allows any origin until you restrict it. Redeploy with your frontend URL:
 
 ```bash
-ALLOWED_ORIGINS=https://main.d1ffqg8xlvl7zp.amplifyapp.com GROQ_API_KEY=your_key ./deploy/aws/deploy.sh
+ALLOWED_ORIGINS=https://main.d1ffqg8xlvl7zp.amplifyapp.com GOOGLE_API_KEY=your_key ./deploy/aws/deploy.sh
 ```
 
 Always pass `ALLOWED_ORIGINS` when redeploying the backend, or it goes back to allowing any origin.

@@ -14,7 +14,7 @@
 
 ## 🏗️ Architecture Overview
 
-The deployment runs the backend (A2A server, 2 replicas) on ports 9999 and 8000. LLM inference is provided by the Groq API, so `GROQ_API_KEY` must be supplied to the pods.
+The deployment runs the backend (A2A server, 2 replicas) on ports 9999 and 8000. LLM inference is provided by the Gemini API, so `GOOGLE_API_KEY` must be supplied to the pods.
 
 The backend reads its configuration from a ConfigMap.
 
@@ -164,16 +164,16 @@ kubectl rollout restart deployment/app-deployment -n australiajobseeker
 
 ```bash
 # Create API key secret
-kubectl create secret generic groq-secret \
+kubectl create secret generic gemini-secret \
   --from-literal=api-key=YOUR-KEY \
   -n australiajobseeker
 
 # Reference in deployment:
 # env:
-# - name: GROQ_API_KEY
+# - name: GOOGLE_API_KEY
 #   valueFrom:
 #     secretKeyRef:
-#       name: groq-secret
+#       name: gemini-secret
 #       key: api-key
 ```
 

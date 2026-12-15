@@ -8,7 +8,7 @@ Parameters:
   ImageUri:
     Type: String
     Description: Full ECR image URI including tag
-  GroqApiKey:
+  GoogleApiKey:
     Type: String
     NoEcho: true
   AllowedOrigins:
@@ -70,7 +70,7 @@ Resources:
       Environment:
         Variables:
           # Stored encrypted with the AWS-managed key. Secrets Manager would add $0.40/month.
-          GROQ_API_KEY: !Ref GroqApiKey
+          GOOGLE_API_KEY: !Ref GoogleApiKey
           ALLOWED_ORIGINS: !Ref AllowedOrigins
           SEEK_MAX_PAGES: "1"
           SEEK_MAX_JOBS: "10"

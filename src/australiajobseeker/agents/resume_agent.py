@@ -1,18 +1,29 @@
-from langchain_groq import ChatGroq
+from langchain_google_genai import ChatGoogleGenerativeAI
 import os
 
-# Groq retires models periodically; override with the GROQ_MODEL environment variable.
-GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+# Gemini on the Google AI Studio free tier; override with the GEMINI_MODEL environment variable.
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 
 def _get_llm(temperature=0):
-    api_key = os.getenv("GROQ_API_KEY")
+    api_key = os.getenv("GOOGLE_API_KEY")
     if not api_key:
         raise ValueError(
-            "GROQ_API_KEY environment variable is not set. "
+            "GOOGLE_API_KEY environment variable is not set. "
             "Set it in your environment or .env file."
         )
-    return ChatGroq(model=GROQ_MODEL, temperature=temperature, api_key=api_key)
+    return ChatGoogleGenerativeAI(model=GEMINI_MODEL, temperature=temperature, google_api_key=api_key)
+
+
+def _text(response) -> str:
+    """Gemini can return content as a list of blocks; flatten it to plain text."""
+    content = response.content
+    if isinstance(content, str):
+        return content
+    return "".join(
+        block if isinstance(block, str) else block.get("text", "")
+        for block in content or []
+    )
 
 
 def tailor_resume(resume_text: str, job_description: str) -> str:
@@ -35,14 +46,13 @@ RESUME:
 {resume_text}
 """
     llm = _get_llm(temperature=0)
-    # gpt-oss models occasionally return empty content; retry, then fail loudly.
+    # The model occasionally returns empty content; retry, then fail loudly.
     for _ in range(3):
-        response = llm.invoke(prompt)
-        if response.content and response.content.strip():
+        tailored_resume = _text(llm.invoke(prompt))
+        if tailored_resume.strip():
             break
     else:
         raise RuntimeError("The model returned an empty response. Please try again.")
-    tailored_resume = response.content
 
     try:
         with open("/tmp/generated_resume.txt", "w", encoding="utf-8") as f:

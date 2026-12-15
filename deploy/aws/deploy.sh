@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the Lambda image, push it to ECR and create/update the CloudFormation stack.
 #
-# Usage: GROQ_API_KEY=... ./deploy/aws/deploy.sh
+# Usage: GOOGLE_API_KEY=... ./deploy/aws/deploy.sh
 # Optional: AWS_REGION (default ap-southeast-2), STACK_NAME, IMAGE_TAG (default: git short hash),
 #           ALLOWED_ORIGINS (frontend URL), MEMORY_SIZE (MB, default 2048),
 #           BUDGET_EMAIL, BUDGET_LIMIT_USD (default 5)
@@ -9,7 +9,7 @@ set -euo pipefail
 
 REGION="${AWS_REGION:-ap-southeast-2}"
 STACK="${STACK_NAME:-australiajobseeker-ai}"
-: "${GROQ_API_KEY:?Set GROQ_API_KEY}"
+: "${GOOGLE_API_KEY:?Set GOOGLE_API_KEY}"
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
@@ -44,7 +44,7 @@ aws cloudformation deploy \
   --no-fail-on-empty-changeset \
   --parameter-overrides \
     ImageUri="$IMAGE_URI" \
-    GroqApiKey="$GROQ_API_KEY" \
+    GoogleApiKey="$GOOGLE_API_KEY" \
     AllowedOrigins="${ALLOWED_ORIGINS:-*}" \
     MemorySize="${MEMORY_SIZE:-2048}" \
     BudgetEmail="${BUDGET_EMAIL:-}" \

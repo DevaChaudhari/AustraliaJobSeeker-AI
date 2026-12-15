@@ -19,7 +19,7 @@ https://github.com/user-attachments/assets/1bb5adbc-32a7-4bf9-9840-7a1d9fd4648b
 
 - **Visa-aware search**: flags citizen-only, clearance and PR-only roles for visas 500, 485, 482 and PR
 - **Job ranking**: scores jobs on visa fit, skill match and role relevance
-- **Resume tailoring and cover letters**: generated with Groq-hosted LLMs
+- **Resume tailoring and cover letters**: generated with Google Gemini
 - **Multiple interfaces**: REST API (FastAPI), A2A server and MCP server
 
 ## Architecture
@@ -59,12 +59,12 @@ rank_jobs (visa fit + resume skill match) → response
 
 ## Getting started
 
-Requires Python 3.10+ and a free [Groq API key](https://console.groq.com).
+Requires Python 3.10+ and a free [Gemini API key](https://aistudio.google.com/apikey).
 
 ```bash
 uv sync
 uv run playwright install chromium
-cp .env.example .env          # then set GROQ_API_KEY
+cp .env.example .env          # then set GOOGLE_API_KEY
 uv run uvicorn australiajobseeker.api.main:app --reload
 ```
 
@@ -93,7 +93,7 @@ Set in `.env` (see [.env.example](.env.example)).
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `GROQ_API_KEY` | required | Groq API key |
+| `GOOGLE_API_KEY` | required | Gemini API key (Google AI Studio free tier) |
 | `SEEK_MAX_PAGES` | 1 | SEEK result pages to scrape |
 | `SEEK_MAX_JOBS` | 10 | Jobs to scrape per search |
 | `SEEK_PAGE_WAIT_MS` | 3000 | Wait after loading a results page |
@@ -125,4 +125,4 @@ docker compose up --build
 
 ## Tech stack
 
-LangChain and LangGraph, Groq (Llama 3.1), FastAPI, Playwright, A2A SDK, FastMCP, LangSmith.
+LangChain and LangGraph, Google Gemini (3.5 Flash-Lite), FastAPI, Playwright, A2A SDK, FastMCP, LangSmith.
