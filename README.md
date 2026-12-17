@@ -83,6 +83,7 @@ The API is at http://localhost:8000 (interactive docs at `/docs`). Without `uv`:
 
 ```bash
 uv run python -m australiajobseeker.a2a_server.main   # A2A server on :9999
+uv run python -m australiajobseeker.mcp_server.server # MCP server over stdio (MCP_TRANSPORT=http for HTTP on :8001)
 ```
 
 See [docs/a2a-server.md](docs/a2a-server.md) and [docs/mcp.md](docs/mcp.md).
