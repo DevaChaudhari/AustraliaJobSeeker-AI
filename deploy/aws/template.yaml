@@ -62,7 +62,7 @@ Resources:
       Architectures: [x86_64]
       Role: !GetAtt ExecutionRole.Arn
       MemorySize: !Ref MemorySize
-      Timeout: 900 # a search scrapes Seek and calls the LLM per job; 15 minutes is Lambda's maximum
+      Timeout: 900 # a search scrapes Talent.com and opens each job page; 15 minutes is Lambda's maximum
       EphemeralStorage:
         Size: 1024
       LoggingConfig:
@@ -72,8 +72,8 @@ Resources:
           # Stored encrypted with the AWS-managed key. Secrets Manager would add $0.40/month.
           GOOGLE_API_KEY: !Ref GoogleApiKey
           ALLOWED_ORIGINS: !Ref AllowedOrigins
-          SEEK_MAX_PAGES: "1"
-          SEEK_MAX_JOBS: "10"
+          TALENT_MAX_PAGES: "1"
+          TALENT_MAX_JOBS: "10"
           MAX_RESPONSE_JOBS: "10"
 
   FunctionUrl:

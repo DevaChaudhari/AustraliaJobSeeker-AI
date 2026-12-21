@@ -7,7 +7,7 @@ from langgraph.graph import (
     END
 )
 
-from australiajobseeker.scrapers.seek_scraper import search_seek
+from australiajobseeker.scrapers.talent_scraper import search_talent
 from australiajobseeker.agents.job_enrichment_agent import enrich_jobs
 from australiajobseeker.agents.visa_agent import check_visa_eligibility
 
@@ -21,7 +21,7 @@ class JobState(TypedDict):
 
 def search_node(state: JobState):
 
-    jobs = asyncio.run(search_seek(
+    jobs = asyncio.run(search_talent(
         role=state["role"],
         location=state["location"]
     ))

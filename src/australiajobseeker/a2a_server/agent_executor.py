@@ -8,7 +8,7 @@ from australiajobseeker.agents.cover_letter_agent import generate_cover_letter
 from australiajobseeker.agents.resume_agent import tailor_resume
 from australiajobseeker.agents.visa_agent import check_visa_eligibility
 from australiajobseeker.scrapers.job_details_scraper import get_job_description, get_job_descriptions
-from australiajobseeker.scrapers.seek_scraper import search_seek
+from australiajobseeker.scrapers.talent_scraper import search_talent
 
 
 class JobAssistantAgentExecutor(AgentExecutor):
@@ -56,7 +56,7 @@ class JobAssistantAgentExecutor(AgentExecutor):
             await event_queue.enqueue_event(new_agent_text_message(tailored_resume))
 
         elif skill_id == "search_jobs":
-            jobs = await search_seek(
+            jobs = await search_talent(
                 role=params.get("role", ""),
                 location=params.get("location", ""),
             )

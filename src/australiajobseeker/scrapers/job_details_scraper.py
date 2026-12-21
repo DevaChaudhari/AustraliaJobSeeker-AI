@@ -28,6 +28,13 @@ async def _read_job_description(page, job_url: str):
         _env_int("JOB_DETAIL_WAIT_MS", 2000)
     )
 
+    # On Talent.com the page also lists other jobs, so read only the ad itself.
+    # Other sites fall back to the whole page.
+    description = page.locator('[class*="jobDescriptionContainer"]').first
+    if await description.count() > 0:
+        text = (await description.inner_text()).strip()
+        return text.removeprefix("Job description").strip()
+
     return await page.inner_text("body")
 
 

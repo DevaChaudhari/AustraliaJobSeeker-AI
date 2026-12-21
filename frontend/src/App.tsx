@@ -37,7 +37,7 @@ function SkeletonCard() {
 }
 
 const FEATURES = [
-  { icon: SearchIcon, title: "Live listings", text: "Fresh roles pulled from Seek on every search." },
+  { icon: SearchIcon, title: "Live listings", text: "Fresh roles pulled from Talent.com on every search." },
   { icon: ShieldIcon, title: "Visa-aware", text: "Each ad checked for your visa's work rights." },
   { icon: SparkIcon, title: "AI documents", text: "Tailored resume and cover letter in seconds." },
 ];

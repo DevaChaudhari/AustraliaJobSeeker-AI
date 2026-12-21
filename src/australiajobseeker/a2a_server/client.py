@@ -40,9 +40,9 @@ async def main():
         a2a_client = factory.create(agent_card)
         print("A2A Client Initialized\n")
 
-        # ── 1. Search Jobs on SEEK ─────────────────────────────────────
+        # ── 1. Search Jobs on Talent.com ─────────────────────────────────────
         print("=" * 60)
-        print("SKILL: Search Jobs on SEEK")
+        print("SKILL: Search Jobs on Talent.com")
         print("=" * 60)
         message = build_message(
             action="search_jobs",
@@ -61,7 +61,7 @@ async def main():
         message = build_message(
             action="scrape_job_description",
             params={
-                "url": "https://au.seek.com/job/92194846",
+                "url": "https://au.talent.com/view?id=650891187957797905",
             },
         )
         async for event in a2a_client.send_message(message):
@@ -75,8 +75,8 @@ async def main():
             action="scrape_multiple_job_descriptions",
             params={
                 "urls": [
-                    "https://au.seek.com/job/92194846",
-                    "https://au.seek.com/job/87654321",
+                    "https://au.talent.com/view?id=650891187957797905",
+                    "https://au.talent.com/view?id=647069176818306324",
                 ],
             },
         )

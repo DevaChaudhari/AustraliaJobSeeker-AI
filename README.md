@@ -1,6 +1,6 @@
 # Australia Job Seeker AI
 
-AI-powered job search assistant for visa-friendly jobs in Australia. It searches SEEK, checks each ad against your visa type, ranks jobs against your resume, and generates tailored resumes and cover letters.
+AI-powered job search assistant for visa-friendly jobs in Australia. It searches Talent.com, checks each ad against your visa type, ranks jobs against your resume, and generates tailored resumes and cover letters.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![LangChain](https://img.shields.io/badge/LangChain-Integration-green) ![LangGraph](https://img.shields.io/badge/LangGraph-Agents-brightgreen)
 
@@ -30,7 +30,7 @@ https://github.com/user-attachments/assets/1bb5adbc-32a7-4bf9-9840-7a1d9fd4648b
 POST /search-jobs
       │
       ▼
-LangGraph pipeline:  search (Playwright / SEEK) → enrich (full job ads) → visa check
+LangGraph pipeline:  search (Playwright / Talent.com) → enrich (full job ads) → visa check
       │
       ▼
 rank_jobs (visa fit + resume skill match) → response
@@ -42,7 +42,7 @@ rank_jobs (visa fit + resume skill match) → response
 .
 ├── src/australiajobseeker/
 │   ├── agents/            # Visa, ranking, profile, resume, cover letter agents and the LangGraph pipeline
-│   ├── scrapers/          # Playwright scrapers for SEEK
+│   ├── scrapers/          # Playwright scrapers for Talent.com
 │   ├── api/               # FastAPI application
 │   ├── a2a_server/        # A2A protocol server and client
 │   ├── mcp_server/        # FastMCP server
@@ -95,9 +95,9 @@ Set in `.env` (see [.env.example](.env.example)).
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `GOOGLE_API_KEY` | required | Gemini API key (Google AI Studio free tier) |
-| `SEEK_MAX_PAGES` | 1 | SEEK result pages to scrape |
-| `SEEK_MAX_JOBS` | 10 | Jobs to scrape per search |
-| `SEEK_PAGE_WAIT_MS` | 3000 | Wait after loading a results page |
+| `TALENT_MAX_PAGES` | 1 | Talent.com result pages to scrape |
+| `TALENT_MAX_JOBS` | 10 | Jobs to scrape per search |
+| `TALENT_PAGE_WAIT_MS` | 3000 | Wait after loading a results page |
 | `JOB_DETAIL_WAIT_MS` | 2000 | Wait after loading a job page |
 | `MAX_RESPONSE_JOBS` | 10 | Jobs returned by `/search-jobs` |
 | `LANGSMITH_TRACING` | false | Enable LangSmith tracing (needs `LANGSMITH_API_KEY`) |

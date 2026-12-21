@@ -5,10 +5,10 @@ from fastmcp import FastMCP
 from australiajobseeker.agents.cover_letter_agent import generate_cover_letter
 from australiajobseeker.scrapers.job_details_scraper import get_job_description, get_job_descriptions
 from australiajobseeker.agents.resume_agent import tailor_resume
-from australiajobseeker.scrapers.seek_scraper import search_seek
+from australiajobseeker.scrapers.talent_scraper import search_talent
 from australiajobseeker.agents.visa_agent import check_visa_eligibility
 
-mcp = FastMCP("Servers for cover letter generation, job details scraping, resume parsing, seek scraping")
+mcp = FastMCP("Servers for cover letter generation, job details scraping, resume tailoring, Talent.com job search")
 
 @mcp.tool()
 async def generate_job_cover_letter(
@@ -79,10 +79,10 @@ async def generate_tailored_resume(resume_text: str, job_description: str) -> di
 @mcp.tool()
 async def search_jobs(role: str, location: str) -> dict:
     """
-    Search SEEK jobs for a given role and location.
+    Search Talent.com jobs for a given role and location.
     """
 
-    jobs = await search_seek(
+    jobs = await search_talent(
         role=role,
         location=location
     )

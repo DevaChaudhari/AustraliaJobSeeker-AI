@@ -21,7 +21,7 @@ def main():
         id="scrape_job_description",
         name="Scrape Job Description",
         description="Scrape the full job description from a single job listing URL",
-        tags=["scraping", "job description", "url", "seek"],
+        tags=["scraping", "job description", "url", "talent.com"],
         examples=[
             "Get the job description from this URL",
             "Scrape this job listing for me",
@@ -52,12 +52,12 @@ def main():
 
     search_jobs_skill = AgentSkill(
         id="search_jobs",
-        name="Search Jobs on SEEK",
-        description="Search for jobs on SEEK by role and location",
-        tags=["seek", "job search", "jobs", "Australia"],
+        name="Search Jobs on Talent.com",
+        description="Search for jobs on Talent.com by role and location",
+        tags=["talent.com", "job search", "jobs", "Australia"],
         examples=[
             "Search for Data Engineer jobs in Melbourne",
-            "Find Software Developer roles in Sydney on SEEK",
+            "Find Software Developer roles in Sydney on Talent.com",
         ],
     )
 
@@ -78,7 +78,7 @@ def main():
         name="Job Assistant Agent",
         description=(
             "An intelligent job assistant that helps with cover letter generation, "
-            "resume tailoring, job scraping from listing URLs, SEEK job search, "
+            "resume tailoring, job scraping from listing URLs, Talent.com job search, "
             "and Australian visa eligibility checks."
         ),
         url="http://localhost:9999/",

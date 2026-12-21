@@ -76,6 +76,6 @@ def test_search_tool_returns_jobs_and_count(monkeypatch):
     async def fake_search(role, location):
         return [{"title": role, "location": location}]
 
-    monkeypatch.setattr(server, "search_seek", fake_search)
+    monkeypatch.setattr(server, "search_talent", fake_search)
     result = _call("search_jobs", {"role": "Data Engineer", "location": "Adelaide"})
     assert result == {"jobs": [{"title": "Data Engineer", "location": "Adelaide"}], "count": 1}
