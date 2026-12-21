@@ -34,6 +34,19 @@ Lambda starts the container.
 Options (environment variables): `AWS_REGION` (default `ap-southeast-2`), `STACK_NAME`,
 `ALLOWED_ORIGINS`, `MEMORY_SIZE` (default 2048), `BUDGET_EMAIL`, `BUDGET_LIMIT_USD` (default 5).
 
+### Later backend deploys: GitHub Actions, no local Docker
+
+After the stack exists, every push to `main` that changes `src/`, `pyproject.toml`,
+`Dockerfile.lambda` or `template.yaml` runs
+[`.github/workflows/deploy-backend.yml`](../../.github/workflows/deploy-backend.yml). The GitHub
+runner builds the image, pushes it to ECR and updates the function. Only the image changes: the
+Gemini key, CORS origins and memory keep the values already on the stack, so nothing secret is
+stored in GitHub. To change one of those values, or to create the stack from nothing, run
+`deploy.sh` locally.
+
+It uses the same OIDC role as the frontend (see below). The role can update the function but not
+create the stack or change IAM, so a template change that adds a resource needs `deploy.sh`.
+
 ## 3. Frontend on Amplify, deployed by GitHub Actions
 
 The live site is **https://main.d1ffqg8xlvl7zp.amplifyapp.com** (Amplify app `d1ffqg8xlvl7zp`).
@@ -44,8 +57,9 @@ app with `VITE_API_URL` set and uploads it to that same Amplify app, so the URL 
 To redeploy without a code change: GitHub > **Actions** > **Deploy frontend to Amplify** > **Run workflow**.
 
 GitHub signs in to AWS through a short-lived OIDC role from [`github-oidc.yaml`](github-oidc.yaml).
-No AWS keys are stored in GitHub, and the role can only deploy this one Amplify app from `main`.
-It was created once with:
+No AWS keys are stored in GitHub, and the role can only deploy this one Amplify app and update
+this one backend from `main`. It was created with the command below; run it again after editing
+`github-oidc.yaml`:
 
 ```bash
 aws cloudformation deploy --region ap-southeast-2 --stack-name australiajobseeker-ai-github \

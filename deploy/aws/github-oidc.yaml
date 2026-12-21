@@ -1,9 +1,10 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Lets GitHub Actions deploy the frontend to the existing Amplify app, with no AWS keys stored in GitHub
+Description: Lets GitHub Actions deploy the frontend (Amplify) and the backend (ECR image + Lambda), with no AWS keys stored in GitHub
 
 # GitHub proves who it is with a short-lived OIDC token; AWS swaps it for temporary credentials.
-# Only pushes to the given branch of the given repo can assume the role, and the role can only
-# create and start deployments on the one Amplify app.
+# Only pushes to the given branch of the given repo can assume the role. The role can only
+# deploy to the one Amplify app, push to the one ECR repository and update the one backend stack
+# and its Lambda function. It cannot create the backend stack or change its IAM role.
 
 Parameters:
   GitHubRepo:
@@ -16,6 +17,10 @@ Parameters:
   AmplifyAppId:
     Type: String
     Description: The Amplify app to deploy to, e.g. d1ffqg8xlvl7zp
+  BackendStackName:
+    Type: String
+    Default: australiajobseeker-ai
+    Description: Name of the backend stack; also its ECR repository and Lambda function name
 
 Resources:
   GitHubOidcProvider:
@@ -54,6 +59,62 @@ Resources:
                 Resource:
                   - !Sub "arn:aws:amplify:${AWS::Region}:${AWS::AccountId}:apps/${AmplifyAppId}/branches/${GitHubBranch}"
                   - !Sub "arn:aws:amplify:${AWS::Region}:${AWS::AccountId}:apps/${AmplifyAppId}/branches/${GitHubBranch}/*"
+        - PolicyName: deploy-lambda-backend
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: EcrLogin
+                Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Sid: PushImage
+                Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:InitiateLayerUpload
+                  - ecr:UploadLayerPart
+                  - ecr:CompleteLayerUpload
+                  - ecr:PutImage
+                  - ecr:BatchGetImage
+                  - ecr:GetDownloadUrlForLayer
+                  # Lambda checks that the repository lets it pull the image
+                  - ecr:GetRepositoryPolicy
+                  - ecr:SetRepositoryPolicy
+                Resource: !Sub "arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/${BackendStackName}"
+              - Sid: UpdateStack
+                Effect: Allow
+                Action:
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:DeleteChangeSet
+                Resource: !Sub "arn:aws:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${BackendStackName}/*"
+              - Sid: ReadTemplate
+                Effect: Allow
+                Action:
+                  - cloudformation:GetTemplateSummary
+                  - cloudformation:ValidateTemplate
+                Resource: "*"
+              # CloudFormation updates the function with this role's own permissions
+              - Sid: UpdateFunction
+                Effect: Allow
+                Action:
+                  - lambda:Get*
+                  - lambda:List*
+                  - lambda:UpdateFunctionCode
+                  - lambda:UpdateFunctionConfiguration
+                  - lambda:TagResource
+                  - lambda:UntagResource
+                Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${BackendStackName}"
+              - Sid: KeepFunctionRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${BackendStackName}-ExecutionRole-*"
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: lambda.amazonaws.com
 
 Outputs:
   RoleArn:

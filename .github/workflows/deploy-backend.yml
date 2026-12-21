@@ -1,0 +1,75 @@
+name: Deploy backend to Lambda
+
+# Builds Dockerfile.lambda on the GitHub runner, pushes the image to ECR and points the Lambda
+# function at it, so no local Docker is needed.
+# AWS access comes from a short-lived OIDC role (deploy/aws/github-oidc.yaml); no keys are stored here.
+# Only the image changes: the Gemini key, CORS origins and memory keep the values already on the stack.
+# The first-ever deploy (creating the stack) still needs deploy/aws/deploy.sh.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "pyproject.toml"
+      - "Dockerfile.lambda"
+      - "deploy/aws/template.yaml"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write # to request the OIDC token for AWS
+  contents: read
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-southeast-2
+  AWS_ROLE_ARN: arn:aws:iam::087355356681:role/australiajobseeker-ai-github-deploy
+  STACK_NAME: australiajobseeker-ai # also the ECR repository and the Lambda function name
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push the image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          # A unique tag per build so Lambda always picks up the new image
+          IMAGE_URI="$REGISTRY/$STACK_NAME:${GITHUB_SHA::7}-$(date +%Y%m%d%H%M%S)"
+          # Lambda rejects multi-platform manifests, so build one plain amd64 image without provenance
+          docker build --platform linux/amd64 --provenance=false -f Dockerfile.lambda -t "$IMAGE_URI" .
+          docker push "$IMAGE_URI"
+          echo "IMAGE_URI=$IMAGE_URI" >> "$GITHUB_ENV"
+
+      - name: Update the stack
+        run: |
+          # Parameters not listed here keep their current values
+          aws cloudformation deploy \
+            --stack-name "$STACK_NAME" \
+            --template-file deploy/aws/template.yaml \
+            --capabilities CAPABILITY_IAM \
+            --no-fail-on-empty-changeset \
+            --parameter-overrides ImageUri="$IMAGE_URI"
+
+      - name: Check the API
+        run: |
+          API_URL=$(aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+            --query 'Stacks[0].Outputs[?OutputKey==`ApiUrl`].OutputValue' --output text)
+          # The first call starts the new container, which can take a while
+          curl -sf --retry 5 --retry-delay 10 --retry-all-errors --max-time 60 "${API_URL%/}/health"
+          echo
+          echo "Live at ${API_URL%/}"
