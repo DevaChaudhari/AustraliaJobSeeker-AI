@@ -122,7 +122,7 @@ docker compose up --build
 
 **Kubernetes**: see [deploy/kubernetes/README.md](deploy/kubernetes/README.md).
 
-**AWS** (the live app): the API runs on Lambda as a container image behind a Function URL, and the React frontend is served by Amplify Hosting. See [deploy/aws/README.md](deploy/aws/README.md).
+**AWS** (the live app): the API runs on Lambda as a container image behind a Function URL, and the React frontend is served by Amplify Hosting. Both deploy from GitHub Actions on a push to `main`, signing in to AWS through OIDC with no stored keys. See [deploy/aws/README.md](deploy/aws/README.md).
 
 ## Tech stack
 
