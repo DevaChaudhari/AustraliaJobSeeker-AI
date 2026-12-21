@@ -108,6 +108,11 @@ Resources:
                   - lambda:TagResource
                   - lambda:UntagResource
                 Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${BackendStackName}"
+              # CloudFormation reads the execution role's ARN on every update
+              - Sid: ReadFunctionRole
+                Effect: Allow
+                Action: iam:GetRole
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/${BackendStackName}-ExecutionRole-*"
               - Sid: KeepFunctionRole
                 Effect: Allow
                 Action: iam:PassRole
